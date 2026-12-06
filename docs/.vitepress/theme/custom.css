@@ -1,7 +1,6 @@
 /* FLAP identity: Ya · Kasure in Hotaru (Sumi family).
    Hotaru keeps the phosphor green of the old icon and moves it onto washi: ink on paper in light, ink on the tube at night.
    No gradients, glows or shadows behind the mark: the ink carries it. */
-@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap');
 
 :root {
   --vp-c-bg: #f5f6f0;
@@ -25,8 +24,6 @@
   --vp-button-brand-active-text: #ffffff;
   --vp-home-hero-name-color: #142018;
   --vp-custom-block-tip-bg: #1c7b3414;
-  --vp-font-family-base: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --vp-font-family-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --vp-home-hero-name-background: none;
   --vp-home-hero-image-background-image: none;
   --vp-home-hero-image-filter: none;
@@ -57,12 +54,12 @@
   --vp-custom-block-tip-bg: #86ff9714;
 }
 
-/* the project name is set in Shippori Mincho 800, tracked wide, as in the Sumi family */
+/* the project name is set in IBM Plex Sans 560, as in the Sumi family */
 .VPHero .name,
 .VPNavBarTitle .title {
-  font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-family: var(--sumi-font-display);
+  font-weight: var(--sumi-font-display-weight);
+  letter-spacing: var(--sumi-font-display-tracking);
 }
 
 /* the brushed icons stand on the card itself, without the default tile */

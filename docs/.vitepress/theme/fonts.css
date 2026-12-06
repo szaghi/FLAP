@@ -1,0 +1,30 @@
+/* The family's fonts, the same file in every project of the family (the fonts of similitudo.eu):
+   IBM Plex Sans (variable) for the text and the display, IBM Plex Mono for the code, self-hosted through @fontsource
+   (SIL OFL 1.1), with no request to a font service. The theme extends vitepress/theme-without-fonts, so VitePress's
+   own Inter is not loaded. Plex Mono has no ligatures: Fortran's /=, => and -> show as they are written.
+   A project changes its fonts here for the whole family, or not at all. */
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import '@fontsource-variable/ibm-plex-sans/wght-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/400-italic.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+:root {
+  --vp-font-family-base: 'IBM Plex Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vp-font-family-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --sumi-font-display: var(--vp-font-family-base);
+  --sumi-font-display-weight: 560;
+  --sumi-font-display-tracking: -0.025em;
+}
+
+/* the display: the hero, the site title and the headings of the pages */
+.VPHero .name,
+.VPHero .text,
+.VPNavBarTitle .title,
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  font-family: var(--sumi-font-display);
+  font-weight: var(--sumi-font-display-weight);
+  letter-spacing: var(--sumi-font-display-tracking);
+}
