@@ -10,12 +10,13 @@ preview (Settings > General > Social preview). Everything specific to the projec
   docs/.vitepress/theme/*.css   the accent: --vp-c-brand-1 of the light theme, var() references resolved
   git remote origin             the GitHub owner, the card's address host (<owner>.github.io)
 
-The rest is the family's: the washi ground and sumi ink, Shippori Mincho ExtraBold for the name, Inter for the text.
+The rest is the family's: the washi ground and sumi ink, and the family's fonts (docs/.vitepress/theme/fonts.css):
+IBM Plex Sans, 560 with the tracking -0.025em for the name as in the documentation's display, 400 for the text.
 The output is deterministic: the same inputs and tools give the same bytes. --check renders the card and exits 1 if
 docs/public/og.png differs, without writing it.
 
-Needs Pillow, Inkscape (the hero SVG) and the fonts, found by fc-match: Shippori Mincho ExtraBold
-(https://fonts.google.com/specimen/Shippori+Mincho, OFL) and Inter.
+Needs Pillow, Inkscape (the hero SVG) and the variable IBM Plex Sans, found by fc-match
+(https://github.com/google/fonts/tree/main/ofl/ibmplexsans, OFL: IBMPlexSans[wdth,wght].ttf).
 """
 import argparse
 import io
@@ -29,11 +30,12 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1280, 640
 WASHI = dict(ground="#f3ede1", ink="#1d1b18", text="#3d3a35", mesh="#6f6a62")
-FONTS = {  # fc-match pattern, a substring the matched file must contain
-    "name": ("Shippori Mincho:weight=extrabold", "ShipporiMincho-ExtraBold"),
-    "text": ("Inter:weight=regular", "Inter-Regular"),
-    "address": ("Inter:weight=medium", "Inter-Medium"),
+FONTS = {  # fc-match pattern, a substring the matched file must contain, the weight (the variable font's axis)
+    "name": ("IBM Plex Sans", "IBMPlexSans[", 560),
+    "text": ("IBM Plex Sans", "IBMPlexSans[", 400),
+    "address": ("IBM Plex Sans", "IBMPlexSans[", 500),
 }
+TRACKING = -0.025              # the name's tracking, in em, as the documentation's display
 PAD = 96                       # outer margin
 LOGO_BOX = 400                 # the hero image fits in a LOGO_BOX square, left
 TEXT_X = PAD + LOGO_BOX + 72   # the text column, right
@@ -45,8 +47,16 @@ def fail(message):
     sys.exit(f"og_card: {message}")
 
 
+def font(key, size):
+    """The family's font at a weight: IBM Plex Sans is variable, its weight axis is set by name."""
+    face = ImageFont.truetype(font_file(key), size)
+    axes = face.get_variation_axes()
+    face.set_variation_by_axes([FONTS[key][2] if a["name"] == b"Weight" else a["default"] for a in axes])
+    return face
+
+
 def font_file(key):
-    pattern, expect = FONTS[key]
+    pattern, expect, _ = FONTS[key]
     path = subprocess.run(["fc-match", "-f", "%{file}", pattern], capture_output=True, text=True).stdout.strip()
     if expect not in os.path.basename(path):
         fail(f"font {pattern!r} not installed (fc-match gives {path or 'nothing'})")
@@ -145,6 +155,18 @@ def wrap(draw, text, font, width):
     return lines + [line] if line else lines
 
 
+def tracked_length(draw, text, face):
+    return draw.textlength(text, font=face) + TRACKING * face.size * (len(text) - 1)
+
+
+def draw_tracked(draw, xy, text, face, fill):
+    """The text with the display's tracking: each glyph at the kerned advance of the text before it, plus the tracking."""
+    x, y = xy
+    for i, char in enumerate(text):
+        draw.text((x + draw.textlength(text[:i], font=face) + TRACKING * face.size * i, y), char, font=face, fill=fill,
+                  anchor="ls")
+
+
 def card(root):
     name, logo_svg = hero(root)
     description, base = config(root)
@@ -159,18 +181,18 @@ def card(root):
 
     # the name: the largest size up to 120 px that fits the column
     for size in range(120, 47, -4):
-        name_font = ImageFont.truetype(font_file("name"), size)
-        if draw.textlength(name, font=name_font) <= TEXT_W:
+        name_font = font("name", size)
+        if tracked_length(draw, name, name_font) <= TEXT_W:
             break
     # the tagline: at most 5 lines, shrinking from 36 px
     for size in (36, 34, 32, 30, 28, 26):
-        text_font = ImageFont.truetype(font_file("text"), size)
+        text_font = font("text", size)
         lines = wrap(draw, description, text_font, TEXT_W)
         if len(lines) <= 5:
             break
     else:
         fail("the description does not fit the card in 5 lines")
-    address_font = ImageFont.truetype(font_file("address"), 26)
+    address_font = font("address", 26)
 
     name_box = draw.textbbox((0, 0), name, font=name_font, anchor="ls")
     name_h = -name_box[1]
@@ -180,7 +202,7 @@ def card(root):
     top = (H - BAR - 64 - block_h) // 2 + 8
 
     y = top + name_h
-    draw.text((TEXT_X, y), name, font=name_font, fill=WASHI["ink"], anchor="ls")
+    draw_tracked(draw, (TEXT_X, y), name, name_font, WASHI["ink"])
     y += rule_gap
     draw.rectangle((TEXT_X, y, TEXT_X + 96, y + rule_h - 1), fill=colour)
     y += rule_h + rule_gap
