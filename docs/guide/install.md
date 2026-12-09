@@ -36,16 +36,19 @@ fpm test
 
 [FoBiS](https://github.com/szaghi/FoBiS) (3.8+) is the reference build system of FLAP.
 
-**As a dependency** of a FoBiS project, declare FLAP in your `fobos` and fetch it:
+**As a dependency** of a FoBiS project, declare FLAP and its own dependencies in your `fobos` (`fobis fetch` is not
+transitive: it reads your `fobos` only) and fetch them:
 
 ```ini
 [dependencies]
 deps_dir = src/third_party
-FLAP     = https://github.com/szaghi/FLAP
+PENF     = https://github.com/szaghi/PENF :: branch=master
+FACE     = https://github.com/szaghi/FACE :: branch=master
+FLAP     = https://github.com/szaghi/FLAP :: branch=master
 ```
 
 ```bash
-fobis fetch            # fetch FLAP (and its dependencies)
+fobis fetch            # fetch PENF, FACE and FLAP
 fobis fetch --update   # update them
 ```
 
