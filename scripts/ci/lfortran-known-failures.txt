@@ -10,7 +10,7 @@
 #      lfortran/lfortran#20699, a variant of #16133 that its fix does not cover.
 #   2. flap_command_line_interface_t: LFortran segfaults in code generation (--show-asr passes, --show-llvm crashes) on
 #      TRANSFER of a character dummy to a character MOLD with a non-constant SIZE inside another intrinsic:
-#      count(transfer(aliases, 'a', len(aliases)) == ',') and the same for switches. Reduced, upstream issue to file.
+#      count(transfer(aliases, 'a', len(aliases)) == ',') and the same for switches: lfortran/lfortran#20704.
 #      With both bugs worked around in a scratch copy, 64/81 tests pass: 17 more runtime failures behind them.
 # Since fobis does not link when a compilation fails, CI reports the build failure and runs no test. The list stays
 # empty until the build passes: then the failing tests show up as regressions, to be listed here with their causes.
