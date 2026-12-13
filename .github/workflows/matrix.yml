@@ -22,7 +22,7 @@ jobs:
   matrix:
     uses: szaghi/fortran-toolchains/.github/workflows/matrix.yml@v1
     with:
-      toolchains: 'linux-gnu'
+      toolchains: 'linux-gnu linux-lfortran'
       script: 'scripts/ci/matrix.sh'
       display: false
       apt-packages: ''

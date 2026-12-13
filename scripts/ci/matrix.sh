@@ -9,7 +9,15 @@
 #   make STATIC=no                                                                          every exe/flap_test_*
 #
 # The completion tests drive bash, zsh and fish when they are installed (the fortran-toolchains images have them).
+#
+# The families in NONBLOCKING_FAMILIES are evaluated, not enforced, by scripts/ci/evaluate.sh: FoBiS tests-<family>
+# only, judged against scripts/ci/<family>-known-failures.txt, always exit 0. LFortran is one until its build passes
+# and that list is empty (its header names the compiler bugs in the way).
 set -euo pipefail
+
+NONBLOCKING_FAMILIES="lfortran"
+case " $NONBLOCKING_FAMILIES " in *" $TOOLCHAIN_FAMILY "*) exec bash scripts/ci/evaluate.sh ;; esac
+
 echo "toolchain: $TOOLCHAIN ($TOOLCHAIN_OS, $TOOLCHAIN_FAMILY), FC=$FC"
 fobis fetch
 

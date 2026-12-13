@@ -11,7 +11,9 @@ authors    = Stefano Zaghi
 toolchain     = linux-gnu
 docs_examples = docs/examples
 fpm           = true
-matrix        = linux-gnu
+# linux-lfortran: LFortran, evaluated by scripts/ci/evaluate.sh (the LFortran CI of the ecosystem, after PENF, FACE
+# and BeFoR64)
+matrix        = linux-gnu linux-lfortran
 
 # the one-line installer, scripts/install.sh (FoBiS#217): where the make build leaves the library and the modules
 [installer]
@@ -29,6 +31,7 @@ modes = shared-gnu static-gnu shared-gnu-debug static-gnu-debug
         tests-gnu tests-gnu-debug tests-gnu-r16p
         tests-intel tests-intel-debug
         static-nvf
+        static-lfortran tests-lfortran
 
 [common-variables]
 $CSHARED_GNU = -cpp -c -fPIC -frealloc-lhs
@@ -37,10 +40,13 @@ $LSHARED     = -shared
 $CSTATIC_GNU = -cpp -c -frealloc-lhs
 $CSTATIC_INT = -cpp -c -assume realloc_lhs
 $CSTATIC_NVF = -cpp -c
+# LFortran does not preprocess .F90 by itself: --cpp is mandatory; it reallocates an allocatable array on assignment
+# only with --realloc-lhs-arrays (as -frealloc-lhs and -assume realloc_lhs above)
+$CSTATIC_LF  = -c --cpp --realloc-lhs-arrays
 $DEBUG_GNU   = -O0 -g3 -Warray-bounds -Wcharacter-truncation -Wline-truncation -Wimplicit-interface -Wimplicit-procedure -Wunderflow -fcheck=all -fmodule-private -ffree-line-length-132 -fimplicit-none -fbacktrace -fdump-core -finit-real=nan -std=f2018 -fall-intrinsics
 $DEBUG_INT   = -O0 -debug all -check all -warn all -extend-source 132 -traceback -gen-interfaces#-fpe-all=0 -fp-stack-check -fstack-protector-all -ftrapuv -no-ftz -std18
 $OPTIMIZE    = -O2
-$EXDIRS      = FACE/src/tests/ FACE/scripts/ PENF/src/tests/ PENF/scripts/
+$EXDIRS      = FACE/src/tests/ FACE/scripts/ FACE/docs/ PENF/src/tests/ PENF/scripts/ PENF/docs/
 
 # main modes
 # GNU
@@ -233,6 +239,32 @@ jobs         = 2
 compiler     = intel
 cflags       = $CSTATIC_INT $DEBUG_INT
 lflags       = $DEBUG_INT
+preproc      = -D_R16P_SUPPORTED
+exclude_dirs = $EXDIRS
+mod_dir      = ./mod/
+obj_dir      = ./obj/
+src          = ./src/
+colors       = True
+quiet        = False
+log          = True
+jobs         = 2
+
+# LFortran (alpha, evaluated by scripts/ci/evaluate.sh)
+[static-lfortran]
+template  = template-static-lfortran
+target    = flap.f90
+build_dir = ./static/
+output    = libflap.a
+mklib     = static
+
+[tests-lfortran]
+template  = template-static-lfortran
+build_dir = ./exe/
+
+[template-static-lfortran]
+compiler     = lfortran
+cflags       = $CSTATIC_LF $OPTIMIZE
+lflags       = $OPTIMIZE
 preproc      = -D_R16P_SUPPORTED
 exclude_dirs = $EXDIRS
 mod_dir      = ./mod/

@@ -1,0 +1,14 @@
+# The FLAP tests that fail with LFortran, read by scripts/ci/evaluate.sh: `name  category  note`.
+# A test that fails and is not listed is a regression; a listed one that passes is fixed: remove it.
+#
+# With LFortran's main at 0.69.0-1421-g4c7b34fa2 (ghcr.io/szaghi/fortran-toolchains:lfortran-0.69-lite) and
+# --realloc-lhs-arrays, only the 3 tests that do not use the flap module compile (csv_split, json, utils_m). The other
+# 78 do not: LFortran generates the code of the used modules in each program, and it fails on two of them.
+#   1. flap_command_line_argument_t (and the modules that use it): invalid LLVM IR ("Load operand must be a pointer")
+#      for a class(*) selector of TYPE IS (character(*)) assigned a deferred-length string or a character function
+#      result: check_choices (val = trim(adjustl(toks(c)))) and get_cla (val = self%stored_list(), val = buffer).
+#      A variant of lfortran/lfortran#16133 that its fix does not cover.
+#   2. flap_command_line_interface_t: LFortran segfaults in code generation (--show-asr passes, --show-llvm crashes);
+#      not reduced yet.
+# Since fobis does not link when a compilation fails, CI reports the build failure and runs no test. The list stays
+# empty until the build passes: then the failing tests show up as regressions, to be listed here with their causes.
